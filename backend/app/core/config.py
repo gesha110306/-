@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 11520 # 8 days
     ALGORITHM: str = "HS256"
 
+    # AI Configuration (Prepared, no keys required)
+    AI_PROVIDER: str = "openai" # openai, anthropic, google, mock
+    OPENAI_API_KEY: Optional[str] = None
+    ANTHROPIC_API_KEY: Optional[str] = None
+    GOOGLE_API_KEY: Optional[str] = None
+
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def assemble_db_connection(cls, v: Optional[str], info: Any) -> Any:
