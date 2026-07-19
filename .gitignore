@@ -1,0 +1,30 @@
+# Python patterns
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.env
+
+# Flutter/Dart patterns
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.g.dart
+*.freezed.dart
+frontend/build/
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+frontend/ios/Flutter/GeneratedPluginRegistrant.h
+frontend/ios/Flutter/GeneratedPluginRegistrant.m
+frontend/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# Operating System patterns
+.DS_Store
+Thumbs.db
