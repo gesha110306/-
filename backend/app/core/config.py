@@ -1,3 +1,4 @@
+import sys
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, PostgresDsn, RedisDsn, field_validator
 from typing import Any, Dict, Optional, Union
@@ -30,6 +31,10 @@ class Settings(BaseSettings):
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 11520 # 8 days
     ALGORITHM: str = "HS256"
+
+    # bcrypt hashing work factor/rounds (e.g. 12 for production, 4 for extremely fast tests/local development).
+    # Default to 4 if running under pytest to speed up test execution dramatically.
+    BCRYPT_ROUNDS: int = 4 if "pytest" in sys.modules else 12
 
     # AI Configuration (Prepared, no keys required)
     AI_PROVIDER: str = "openai" # openai, anthropic, google, mock
