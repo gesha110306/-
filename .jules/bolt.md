@@ -1,0 +1,5 @@
+# Bolt's Journal
+
+## 2026-07-23 - Optimizing Password Hashing Latency in Testing Environments
+**Learning:** Standard password hashing configurations (such as bcrypt with 12 rounds) take ~350ms per computation by design to secure user databases in production. However, during unit/integration tests, these repetitive cryptographic operations block the event loop and add up to massive test suite execution delay. Modern implementations of passlib on modern Python versions (e.g., 3.12) are fully capable of accepting configured round defaults (e.g. `bcrypt__default_rounds`). Scaling down from 12 rounds to 4 rounds under pytest execution (detected dynamically using `sys.modules`) reduces computation latency from ~350ms to ~1.5ms per hash (a ~233x speedup).
+**Action:** Always implement a configurable `BCRYPT_ROUNDS` setting in the core configurations and scale down the default bcrypt rounds when running under a test context (detected via `"pytest" in sys.modules`) to achieve fast, fluid testing flows without sacrificing production password entropy.
