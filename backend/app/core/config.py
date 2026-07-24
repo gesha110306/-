@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 11520 # 8 days
     ALGORITHM: str = "HS256"
+    BCRYPT_ROUNDS: int = 12
 
     # AI Configuration (Prepared, no keys required)
     AI_PROVIDER: str = "openai" # openai, anthropic, google, mock

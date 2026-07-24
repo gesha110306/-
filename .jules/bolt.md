@@ -1,0 +1,3 @@
+## 2025-02-18 - Eager Loading Relationships and Test Hashing Rounds
+**Learning:** In an asynchronous SQLAlchemy architecture (such as FastAPI with `asyncpg` and `aiosqlite`), lazy loading of 1:1 or 1:N relations like `user.settings` on serialization schemas will fail or cause performance-degrading N+1 queries. Additionally, standard bcrypt hashing (12 rounds) consumes ~350ms of CPU per hash, which scales up test suite execution times significantly.
+**Action:** Always use `.options(joinedload(...))` or `.options(selectinload(...))` in asynchronous SQLAlchemy repositories to fetch critical relationships in one query, and scale down bcrypt rounds dynamically to 4 during testing environments (detecting `sys.modules`) to reduce hashing latency to ~2ms.
