@@ -28,3 +28,4 @@ frontend/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.
 # Operating System patterns
 .DS_Store
 Thumbs.db
+venv/

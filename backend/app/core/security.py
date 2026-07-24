@@ -1,11 +1,15 @@
+import sys
 from datetime import datetime, timedelta
 from typing import Any, Union, Optional
 import jwt
 from passlib.context import CryptContext
 from backend.app.core.config import settings
 
+# Determine work factor dynamically to speed up testing (e.g., 4 rounds in pytest vs 12 in prod)
+bcrypt_rounds = 4 if "pytest" in sys.modules else settings.BCRYPT_ROUNDS
+
 # CryptContext for password hashing using bcrypt
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=bcrypt_rounds)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verifies that a plain password matches the hashed password."""
