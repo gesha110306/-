@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 11520 # 8 days
     ALGORITHM: str = "HS256"
+    BCRYPT_ROUNDS: int = 12
 
     # AI Configuration (Prepared, no keys required)
     AI_PROVIDER: str = "openai" # openai, anthropic, google, mock
@@ -52,5 +53,15 @@ class Settings(BaseSettings):
             return v
         data = info.data
         return f"redis://{data.get('REDIS_HOST')}:{data.get('REDIS_PORT')}/0"
+
+    @property
+    def bcrypt_rounds(self) -> int:
+        """
+        Returns configured BCRYPT_ROUNDS, scaled down to 4 when running tests.
+        """
+        import sys
+        if "pytest" in sys.modules:
+            return 4
+        return self.BCRYPT_ROUNDS
 
 settings = Settings()

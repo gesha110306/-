@@ -4,8 +4,12 @@ import jwt
 from passlib.context import CryptContext
 from backend.app.core.config import settings
 
-# CryptContext for password hashing using bcrypt
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# CryptContext for password hashing using bcrypt with dynamic rounds based on environment
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto",
+    bcrypt__rounds=settings.bcrypt_rounds
+)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verifies that a plain password matches the hashed password."""
