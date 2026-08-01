@@ -1,0 +1,3 @@
+## 2026-07-20 - [SQLAlchemy 2.0 Async Eager Loading Optimization]
+**Learning:** In asynchronous SQLAlchemy applications, lazy-loading of 1:1 or 1:N relations (like `User.settings`) during Pydantic/FastAPI serialization triggers standard synchronous execution or N+1 query overhead, leading to `MissingGreenlet` exceptions or latency spikes. Using `joinedload` on common query entrypoints ensures single-query retrieval, avoiding roundtrip penalties and preventing application crashes.
+**Action:** Always eagerly load tightly coupled relations using `joinedload` in the repository layer when they are universally required by the serialization schemas (e.g., `UserSchema`).
