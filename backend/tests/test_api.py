@@ -85,3 +85,53 @@ async def test_auth_workflow(client: AsyncClient) -> None:
         headers={"Authorization": "Bearer InvalidTokenStuff"}
     )
     assert bad_profile_response.status_code == status.HTTP_401_UNAUTHORIZED
+
+@pytest.mark.anyio
+async def test_user_repository_joined_load_optimization(db_session) -> None:
+    """
+    Test that UserRepository correctly preloads User.settings relationship,
+    preventing MissingGreenlet exceptions or N+1 queries when session caches are expired.
+    """
+    from backend.app.repositories.user import UserRepository, SettingsRepository
+    from backend.app.models.models import User, SettingsModel
+
+    user_repo = UserRepository(db_session)
+    settings_repo = SettingsRepository(db_session)
+
+    # Create new user and settings
+    new_user = User(
+        email="optimize_test@hostpilot.ai",
+        hashed_password="hashed_pwd_here",
+        full_name="Optimized User",
+        is_active=True
+    )
+    await user_repo.create(new_user)
+
+    default_settings = SettingsModel(
+        user_id=new_user.id,
+        theme_mode="dark",
+        ai_temperature=0.8,
+        push_notifications_enabled=True
+    )
+    await settings_repo.create(default_settings)
+
+    # Flush session & clear identity cache to simulate a completely new request
+    await db_session.flush()
+    user_id = new_user.id  # Keep ID as primitive to avoid accessing expired new_user object
+    db_session.expire_all()
+
+    # Retrieve user with joinedload optimized UserRepository.get()
+    retrieved_user = await user_repo.get(user_id)
+    assert retrieved_user is not None
+
+    # Access relationship attribute - this should succeed instantly
+    # without raising MissingGreenlet error or making dynamic lazy load SQL calls
+    assert retrieved_user.settings is not None
+    assert retrieved_user.settings.theme_mode == "dark"
+
+    # Repeat for get_by_email()
+    db_session.expire_all()
+    retrieved_by_email = await user_repo.get_by_email("optimize_test@hostpilot.ai")
+    assert retrieved_by_email is not None
+    assert retrieved_by_email.settings is not None
+    assert retrieved_by_email.settings.theme_mode == "dark"
