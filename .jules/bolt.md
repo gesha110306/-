@@ -1,0 +1,3 @@
+## 2025-03-09 - Joinedload Eager Loading for User Settings
+**Learning:** In SQLAlchemy async operations, accessing lazily loaded relationships on model instances returned by a query can trigger separate SELECT queries or cause async `MissingGreenlet` errors if lazy loading is attempted outside of an active greenlet/async context. Using `joinedload(User.settings)` on primary user retrieval queries (`get` and `get_by_email`) fetches the user and associated settings in a single SQL query, reducing DB round-trips by 50% for authentication and current-user endpoints.
+**Action:** Always eagerly load required 1:1 and non-collection relationships using `joinedload` or `selectinload` in Async SQLAlchemy repository methods to avoid N+1 query overhead and lazy loading issues.
