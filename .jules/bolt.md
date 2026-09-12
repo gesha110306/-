@@ -1,0 +1,3 @@
+## 2026-03-31 - Eager Loading 1:1 Relationships in Async SQLAlchemy
+**Learning:** In async SQLAlchemy applications using FastAPI and Pydantic response models, lazy loading associated models (like `User.settings`) results in either N+1 query performance degradation or async `MissingGreenlet` errors during Pydantic schema serialization. Using `joinedload(User.settings)` on `UserRepository.get` and `UserRepository.get_by_email` queries fetches both the entity and its 1:1 relation in a single SQL JOIN query.
+**Action:** Always inspect repository queries that fetch primary entities whose schemas serialize child relationships, ensuring appropriate eager loading strategies (`joinedload` or `selectinload`) are specified in the repository methods.
