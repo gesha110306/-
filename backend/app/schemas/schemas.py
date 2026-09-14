@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 class Token(BaseModel):
     access_token: str
@@ -22,8 +22,7 @@ class SettingsSchema(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class UserSchema(BaseModel):
     id: uuid.UUID
@@ -34,5 +33,4 @@ class UserSchema(BaseModel):
     updated_at: datetime
     settings: Optional[SettingsSchema] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
