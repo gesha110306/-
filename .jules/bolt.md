@@ -1,0 +1,3 @@
+## 2025-05-18 - Eager Loading Relationships in Async SQLAlchemy
+**Learning:** In SQLAlchemy 2.0 async sessions, fetching entities whose Pydantic response schemas contain 1:1 or 1:N relationships without `joinedload()` causes lazy-load queries (N+1 overhead) or missing greenlet errors. Furthermore, using `joinedload()` with `session.execute()` requires `.unique()` before `.scalar_one_or_none()` to avoid `InvalidRequestError` when duplicate joined rows occur.
+**Action:** Always include `.options(joinedload(...))` and chain `.unique()` when querying entities with mandatory relationships in repository `get` methods.
