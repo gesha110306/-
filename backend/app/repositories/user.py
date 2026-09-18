@@ -1,5 +1,7 @@
+import uuid
 from typing import Optional
 from sqlalchemy import select
+from sqlalchemy.orm import joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.models.models import User, SettingsModel
 from backend.app.repositories.base import BaseRepository
@@ -11,9 +13,19 @@ class UserRepository(BaseRepository[User]):
     def __init__(self, session: AsyncSession):
         super().__init__(User, session)
 
+    async def get(self, id: uuid.UUID) -> Optional[User]:
+        """
+        Fetch user by unique ID, eagerly loading settings to avoid N+1 query overhead.
+        """
+        query = select(self.model).options(joinedload(User.settings)).where(self.model.id == id)
+        result = await self.session.execute(query)
+        return result.scalar_one_or_none()
+
     async def get_by_email(self, email: str) -> Optional[User]:
-        """Fetch user by unique email."""
-        query = select(self.model).where(self.model.email == email)
+        """
+        Fetch user by unique email, eagerly loading settings to avoid N+1 query overhead.
+        """
+        query = select(self.model).options(joinedload(User.settings)).where(self.model.email == email)
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
