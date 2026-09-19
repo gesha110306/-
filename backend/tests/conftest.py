@@ -40,11 +40,15 @@ async def init_test_db() -> AsyncGenerator[None, None]:
 @pytest.fixture
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
     """Yields a transactional scoped database session for each test to keep tests isolated."""
-    async with TestAsyncSessionLocal() as session:
-        # Start a nested transaction to rollback changes made during each test
-        async with session.begin():
-            yield session
-            await session.rollback()
+    connection = await test_engine.connect()
+    transaction = await connection.begin()
+    session = TestAsyncSessionLocal(bind=connection)
+
+    yield session
+
+    await session.close()
+    await transaction.rollback()
+    await connection.close()
 
 @pytest.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
