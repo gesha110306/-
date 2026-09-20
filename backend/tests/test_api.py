@@ -78,6 +78,9 @@ async def test_auth_workflow(client: AsyncClient) -> None:
     profile_data = profile_response.json()
     assert profile_data["email"] == email
     assert profile_data["id"] == reg_data["id"]
+    # Verify settings are eagerly loaded
+    assert profile_data["settings"] is not None
+    assert profile_data["settings"]["theme_mode"] == "system"
 
     # 6. Get current user profile with invalid token
     bad_profile_response = await client.get(

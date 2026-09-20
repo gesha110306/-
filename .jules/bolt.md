@@ -1,0 +1,3 @@
+## 2025-05-18 - Eager loading 1:1 relationships in UserRepository
+**Learning:** In async SQLAlchemy with FastAPI, fetching model instances without eager-loading relationships causes silent missing fields or `MissingGreenlet` errors during Pydantic serialization. Using `joinedload` on repository read methods (`get` and `get_by_email`) fetches related entities (e.g., `User.settings`) in a single JOIN query, eliminating N+1 roundtrips.
+**Action:** Always use `select(self.model).options(joinedload(User.settings))` in `UserRepository` read methods when related models are required in response schemas.
